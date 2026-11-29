@@ -163,8 +163,10 @@ MEDDOCAN test set (250 documents, 5,661 entities). Full reports in
 - Model on the Hugging Face Hub:
   [ahrovira/clinical-deid-es-meddocan](https://huggingface.co/ahrovira/clinical-deid-es-meddocan)
 - Slides: [docs/slides/slides.pdf](docs/slides/slides.pdf) (source:
-  [slides.md](docs/slides/slides.md), a [Marp](https://marp.app/) deck)
-- Video: added in T5.3
+  [slides.md](docs/slides/slides.md), a [Marp](https://marp.app/) deck); the PowerPoint version
+  is in the [video and slides folder on Google Drive](https://drive.google.com/drive/folders/1MKaDHkAk8_ZlcZ947-qiHzI0Vq7ZH03U?usp=sharing)
+- Video: [watch the project video on Google Drive](https://drive.google.com/drive/folders/1MKaDHkAk8_ZlcZ947-qiHzI0Vq7ZH03U?usp=sharing)
+  (explanation with screen recording and live demo)
 
 ## Data and attribution
 
