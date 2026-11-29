@@ -234,10 +234,10 @@ Real task from specs/tasks.md. The agent's /implement-task skill reads the task,
 
 ![w:1100](img/adr-timeline.svg)
 
-Six decisions before coding; six forced by reality. None was changed silently.
+Six decisions before coding; seven forced by reality. None was changed silently.
 
 <!--
-The rule in AGENTS.md: a scope or architecture change needs a new ADR plus a spec update. That made the agent stop instead of improvising when reality disagreed with the design (t = 0, Python 3.11, the LLM-only baseline).
+The rule in AGENTS.md: a scope or architecture change needs a new ADR plus a spec update. That made the agent stop instead of improvising when reality disagreed with the design (t = 0, Python 3.11, the LLM-only baseline, the concurrency quota).
 -->
 
 ---
@@ -246,7 +246,7 @@ The rule in AGENTS.md: a scope or architecture change needs a new ADR plus a spe
 
 ![w:1100](img/workflow.svg)
 
-22 tasks · 25 sessions · 50 merged PRs · 450+ tests · 12 ADRs · 43 hours logged
+22 tasks · 25 sessions · 50 merged PRs · 450+ tests · 13 ADRs · 43 hours logged
 
 <!--
 AGENTS.md and CLAUDE.md hold the rules; skills encode the routine (/implement-task, /close-session, /security-review); path rules apply to tests, frontend, infra and notebooks. Permissions: push, PRs, aws and spec edits ask first; .env and ~/.aws cannot be read by the agent. Memory between sessions carries settled decisions.

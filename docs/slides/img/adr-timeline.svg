@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
-  <title>Timeline of the 12 ADRs: six decided before coding, six triggered by findings during development, each with what triggered it</title>
+  <title>Timeline of the 13 ADRs: six decided before coding, seven triggered by findings during development, each with what triggered it</title>
   <rect width="1200" height="440" fill="#ffffff"/>
 
   <!-- axis -->
@@ -74,11 +74,20 @@
     <text x="964" y="126" fill="#4b4b4b">public repo: a README</text>
     <text x="964" y="146" fill="#4b4b4b">password would leak</text>
     <line x1="1110" y1="180" x2="1110" y2="200" stroke="#c9430c" stroke-width="2"/>
+
+    <circle cx="1150" cy="210" r="10" fill="#c9430c"/>
+    <rect x="1000" y="262" width="185" height="150" rx="12" fill="#fff6f0" stroke="#f25c19" stroke-width="2"/>
+    <text x="1014" y="288" font-size="15" font-weight="700" fill="#111">0013 · 28 Nov</text>
+    <text x="1014" y="310" fill="#111">Concurrency cap = 10</text>
+    <text x="1014" y="338" fill="#c9430c" font-weight="700">Trigger:</text>
+    <text x="1014" y="358" fill="#4b4b4b">account quota blocks</text>
+    <text x="1014" y="378" fill="#4b4b4b">reserved concurrency</text>
+    <line x1="1150" y1="220" x2="1150" y2="262" stroke="#c9430c" stroke-width="2"/>
   </g>
 
-  <text x="1180" y="300" text-anchor="end" font-size="15" font-weight="700" fill="#111">Every ADR:</text>
-  <text x="1180" y="322" text-anchor="end" font-size="14" fill="#4b4b4b">context · decision ·</text>
-  <text x="1180" y="342" text-anchor="end" font-size="14" fill="#4b4b4b">alternatives · consequences</text>
-  <text x="1180" y="370" text-anchor="end" font-size="14" fill="#c9430c">+ spec updated in the</text>
-  <text x="1180" y="390" text-anchor="end" font-size="14" fill="#c9430c">same PR</text>
+  <text x="50" y="300" font-size="15" font-weight="700" fill="#111">Every ADR:</text>
+  <text x="50" y="322" font-size="14" fill="#4b4b4b">context · decision ·</text>
+  <text x="50" y="342" font-size="14" fill="#4b4b4b">alternatives · consequences</text>
+  <text x="50" y="370" font-size="14" fill="#c9430c">+ spec updated in the</text>
+  <text x="50" y="390" font-size="14" fill="#c9430c">same PR</text>
 </svg>
