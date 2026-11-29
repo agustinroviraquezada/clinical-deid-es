@@ -257,7 +257,7 @@ From now on every push to `main` deploys automatically.
 export FUNCTION_URL=$(aws lambda get-function-url-config --function-name clinical-deid \
   --query FunctionUrl --output text)
 
-# Unsigned request: must be rejected (403) because the URL is closed.
+# Unsigned request: must be rejected (403) while the URL is closed (200 after section 11).
 curl -s -o /dev/null -w "%{http_code}\n" "${FUNCTION_URL}api/health"
 
 # Request signed with your AWS credentials (SigV4): must return {"status":"ok",...}.
@@ -638,6 +638,66 @@ From now on `publish_model.py` refuses a full upload (it requires a private repo
 deliberate, a new training run would be published again as a new private repository.
 `config/model.json` is not changed.
 
+## 11. Open the URL to the public (T5.4)
+
+Until submission the URL is `AWS_IAM`: AWS itself rejects every unsigned request with 403. With
+`NONE`, AWS lets every request reach the app, and the app's own barriers take over: the login
+(section 9, ADR-0006), the attempt limit, the account limit of 10 parallel executions (ADR-0013)
+and the AWS Budgets alerts.
+
+Switching the auth type is not enough. Since October 2025 a `NONE` URL also needs **two
+statements in the function's resource-based policy**; without them every request still gets 403
+([AWS docs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html)). The console adds them
+by itself; the CLI does not.
+
+```bash
+# 1. Read-only: both login secrets must still be listed (names only, never the values)
+aws lambda get-function-configuration --function-name clinical-deid \
+  --query 'keys(Environment.Variables)'
+
+# 2. Switch the auth type from AWS_IAM to NONE
+aws lambda update-function-url-config --function-name clinical-deid --auth-type NONE
+
+# 3a. Anyone may call the URL, only while its auth type is NONE
+aws lambda add-permission --function-name clinical-deid \
+  --statement-id FunctionURLAllowPublicAccess \
+  --action lambda:InvokeFunctionUrl --principal '*' \
+  --function-url-auth-type NONE
+
+# 3b. The invocation itself is allowed only when it arrives through the URL,
+#     so nobody can invoke the function by any other route
+aws lambda add-permission --function-name clinical-deid \
+  --statement-id FunctionURLInvokeAllowPublicAccess \
+  --action lambda:InvokeFunction --principal '*' \
+  --invoked-via-function-url
+```
+
+Quote `'*'`: unquoted, Git Bash replaces it with the names of the files in the current folder.
+
+Check from outside, without signing anything:
+
+```bash
+curl -s "${FUNCTION_URL}api/health"; echo            # {"status":"ok",...}
+curl -s -X POST -H 'Content-Type: application/json' -d '{"text":"Hola"}' \
+  "${FUNCTION_URL}api/deidentify"; echo              # {"detail":"Not authenticated"}
+curl -s -D - -o /dev/null "$FUNCTION_URL" | grep -i -E 'content-security|x-frame|strict-transport'
+```
+
+Then log in from the web page on another device (a phone on mobile data, not the same Wi-Fi).
+From now on the unsigned request of section 6 returns 200, not 403.
+
+To close it again (rollback, or after the grade):
+
+```bash
+aws lambda update-function-url-config --function-name clinical-deid --auth-type AWS_IAM
+aws lambda remove-permission --function-name clinical-deid --statement-id FunctionURLAllowPublicAccess
+aws lambda remove-permission --function-name clinical-deid --statement-id FunctionURLInvokeAllowPublicAccess
+```
+
+**Done on 29 Nov 2026:** URL switched to `NONE`, both statements added, and the checks above
+passed. The demo password was reset the same day with sections 9.1–9.2 (new hash and new
+`SESSION_SECRET`).
+
 ## Troubleshooting (seen during the first deployment)
 
 | Error | Cause | Fix |
@@ -652,11 +712,12 @@ deliberate, a new training run would be published again as a new private reposit
 | `Unable to load param file file:///c/Users/...` | The Windows AWS CLI does not understand Git Bash paths | Use `file://C:/Users/<user>/...` (section 9.2) |
 | `can't open file '.../scripts/hash_password.py'` | Command run outside the repo root | `cd` to the repo root first (section 9.1) |
 | Every login returns 401 after a configuration change | An `--environment` update without the two secrets removed them | Set the full set again from the JSON file (section 9.2) |
+| Still 403 after `--auth-type NONE` | The two resource-policy statements are missing | Run steps 3a and 3b of section 11 |
+| Forgotten demo password | Only its argon2 hash is stored; it cannot be recovered | Set a new one with sections 9.1–9.2 |
 
 ## Later lifecycle (design §9)
 
-- **27 Nov (T5.4):** switch the URL to `--auth-type NONE` (`aws lambda update-function-url-config`)
-  together with the app login (ADR-0006). The login secrets are already set (section 9, done 28 Nov);
-  only check that `keys(Environment.Variables)` still lists both before opening.
+- **T5.4 (done 29 Nov):** URL opened with `--auth-type NONE` together with the app login
+  (ADR-0006); see section 11.
 - **After the grade:** delete the function, the image repository, the log group, both roles
   (with their inline policies), the OIDC provider and the GitHub environment.
